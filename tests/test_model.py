@@ -43,15 +43,15 @@ class TestTransformerBlockWeights:
         """Test weights can be created."""
         device = torch.device("cpu")
         w = TransformerBlockWeights(
-            q_proj=torch.randn(2048, 1024, device=device, dtype=torch.float16),
-            k_proj=torch.randn(1024, 1024, device=device, dtype=torch.float16),
-            v_proj=torch.randn(1024, 1024, device=device, dtype=torch.float16),
-            o_proj=torch.randn(1024, 2048, device=device, dtype=torch.float16),
+            q_proj=torch.randn(2048, 1024, device=device, dtype=torch.bfloat16),
+            k_proj=torch.randn(1024, 1024, device=device, dtype=torch.bfloat16),
+            v_proj=torch.randn(1024, 1024, device=device, dtype=torch.bfloat16),
+            o_proj=torch.randn(1024, 2048, device=device, dtype=torch.bfloat16),
             q_norm=torch.randn(128, device=device, dtype=torch.float32),
             k_norm=torch.randn(128, device=device, dtype=torch.float32),
-            gate_proj=torch.randn(3072, 1024, device=device, dtype=torch.float16),
-            up_proj=torch.randn(3072, 1024, device=device, dtype=torch.float16),
-            down_proj=torch.randn(1024, 3072, device=device, dtype=torch.float16),
+            gate_proj=torch.randn(3072, 1024, device=device, dtype=torch.bfloat16),
+            up_proj=torch.randn(3072, 1024, device=device, dtype=torch.bfloat16),
+            down_proj=torch.randn(1024, 3072, device=device, dtype=torch.bfloat16),
             input_layernorm=torch.randn(1024, device=device, dtype=torch.float32),
             post_attention_layernorm=torch.randn(1024, device=device, dtype=torch.float32),
         )
@@ -71,28 +71,30 @@ class TestTransformerBlock:
         head_dim = 128
         intermediate_size = 3072
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         weights = TransformerBlockWeights(
             q_proj=torch.randn(
-                num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             k_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             v_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             o_proj=torch.randn(
-                hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+                hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
             ),
             q_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             k_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             gate_proj=torch.randn(
-                intermediate_size, hidden_size, device=device, dtype=torch.float16
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
             ),
-            up_proj=torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16),
+            up_proj=torch.randn(
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
+            ),
             down_proj=torch.randn(
-                hidden_size, intermediate_size, device=device, dtype=torch.float16
+                hidden_size, intermediate_size, device=device, dtype=torch.bfloat16
             ),
             input_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
             post_attention_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
@@ -103,7 +105,7 @@ class TestTransformerBlock:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
@@ -131,28 +133,30 @@ class TestTransformerBlock:
         head_dim = 128
         intermediate_size = 3072
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         weights = TransformerBlockWeights(
             q_proj=torch.randn(
-                num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             k_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             v_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             o_proj=torch.randn(
-                hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+                hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
             ),
             q_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             k_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             gate_proj=torch.randn(
-                intermediate_size, hidden_size, device=device, dtype=torch.float16
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
             ),
-            up_proj=torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16),
+            up_proj=torch.randn(
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
+            ),
             down_proj=torch.randn(
-                hidden_size, intermediate_size, device=device, dtype=torch.float16
+                hidden_size, intermediate_size, device=device, dtype=torch.bfloat16
             ),
             input_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
             post_attention_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
@@ -163,7 +167,7 @@ class TestTransformerBlock:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
@@ -179,7 +183,7 @@ class TestTransformerBlock:
             rms_norm_eps=1e-6,
         )
 
-        assert out.dtype == torch.float16
+        assert out.dtype == torch.bfloat16
 
     def test_values_change(self):
         """Test that block actually transforms values."""
@@ -252,28 +256,30 @@ class TestTransformerBlock:
         head_dim = 128
         intermediate_size = 3072
 
-        x = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.bfloat16)
         weights = TransformerBlockWeights(
             q_proj=torch.randn(
-                num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             k_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             v_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             o_proj=torch.randn(
-                hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+                hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
             ),
             q_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             k_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             gate_proj=torch.randn(
-                intermediate_size, hidden_size, device=device, dtype=torch.float16
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
             ),
-            up_proj=torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16),
+            up_proj=torch.randn(
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
+            ),
             down_proj=torch.randn(
-                hidden_size, intermediate_size, device=device, dtype=torch.float16
+                hidden_size, intermediate_size, device=device, dtype=torch.bfloat16
             ),
             input_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
             post_attention_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
@@ -284,7 +290,7 @@ class TestTransformerBlock:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
@@ -314,25 +320,27 @@ class TestTransformerBlock:
 
         weights = TransformerBlockWeights(
             q_proj=torch.randn(
-                num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             k_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             v_proj=torch.randn(
-                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+                num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
             ),
             o_proj=torch.randn(
-                hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+                hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
             ),
             q_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             k_norm=torch.randn(head_dim, device=device, dtype=torch.float32),
             gate_proj=torch.randn(
-                intermediate_size, hidden_size, device=device, dtype=torch.float16
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
             ),
-            up_proj=torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16),
+            up_proj=torch.randn(
+                intermediate_size, hidden_size, device=device, dtype=torch.bfloat16
+            ),
             down_proj=torch.randn(
-                hidden_size, intermediate_size, device=device, dtype=torch.float16
+                hidden_size, intermediate_size, device=device, dtype=torch.bfloat16
             ),
             input_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
             post_attention_layernorm=torch.randn(hidden_size, device=device, dtype=torch.float32),
@@ -343,12 +351,12 @@ class TestTransformerBlock:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         # Prefill: 5 tokens
-        x_prefill = torch.randn(batch, 5, hidden_size, device=device, dtype=torch.float16)
+        x_prefill = torch.randn(batch, 5, hidden_size, device=device, dtype=torch.bfloat16)
         out_prefill = transformer_block(
             x_prefill,
             weights,
@@ -365,7 +373,7 @@ class TestTransformerBlock:
 
         # Decode: 1 token at a time
         for i in range(3):
-            x_decode = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.float16)
+            x_decode = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.bfloat16)
             out_decode = transformer_block(
                 x_decode,
                 weights,
@@ -401,25 +409,25 @@ class TestForward:
                     config.num_attention_heads * config.head_dim,
                     config.hidden_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 k_proj=torch.randn(
                     config.num_key_value_heads * config.head_dim,
                     config.hidden_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 v_proj=torch.randn(
                     config.num_key_value_heads * config.head_dim,
                     config.hidden_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 o_proj=torch.randn(
                     config.hidden_size,
                     config.num_attention_heads * config.head_dim,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 q_norm=torch.randn(config.head_dim, device=device, dtype=torch.float32),
                 k_norm=torch.randn(config.head_dim, device=device, dtype=torch.float32),
@@ -427,19 +435,19 @@ class TestForward:
                     config.intermediate_size,
                     config.hidden_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 up_proj=torch.randn(
                     config.intermediate_size,
                     config.hidden_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 down_proj=torch.randn(
                     config.hidden_size,
                     config.intermediate_size,
                     device=device,
-                    dtype=torch.float16,
+                    dtype=torch.bfloat16,
                 ),
                 input_layernorm=torch.randn(config.hidden_size, device=device, dtype=torch.float32),
                 post_attention_layernorm=torch.randn(
@@ -450,7 +458,7 @@ class TestForward:
 
         return Qwen3Weights(
             embedding=torch.randn(
-                config.vocab_size, config.hidden_size, device=device, dtype=torch.float16
+                config.vocab_size, config.hidden_size, device=device, dtype=torch.bfloat16
             ),
             layers=layers,
             final_norm=torch.randn(config.hidden_size, device=device, dtype=torch.float32),
@@ -476,7 +484,7 @@ class TestForward:
                 num_kv_heads=config.num_key_value_heads,
                 max_seq_len=2048,
                 head_dim=config.head_dim,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             for _ in range(config.num_hidden_layers)
@@ -513,7 +521,7 @@ class TestForward:
         assert logits.shape == (batch, seq_len, config.vocab_size)
 
     def test_dtype_preserved(self):
-        """Test output dtype is float16."""
+        """Test output dtype is bfloat16."""
         device = torch.device("cpu")
         batch, seq_len = 2, 5
 
@@ -540,7 +548,7 @@ class TestForward:
 
         logits = forward(token_ids, weights, config, kv_caches, offset=0, rope=rope)
 
-        assert logits.dtype == torch.float16
+        assert logits.dtype == torch.bfloat16
 
     def test_lm_head_not_none(self):
         """Test with separate lm_head (not tied)."""
@@ -565,7 +573,7 @@ class TestForward:
         weights = self._create_test_weights(config, device)
         # Add separate lm_head
         weights.lm_head = torch.randn(
-            config.vocab_size, config.hidden_size, device=device, dtype=torch.float16
+            config.vocab_size, config.hidden_size, device=device, dtype=torch.bfloat16
         )
         kv_caches = self._create_kv_caches(config, batch, device)
         rope = RoPE(
@@ -575,7 +583,7 @@ class TestForward:
         logits = forward(token_ids, weights, config, kv_caches, offset=0, rope=rope)
 
         assert logits.shape == (batch, seq_len, config.vocab_size)
-        assert logits.dtype == torch.float16
+        assert logits.dtype == torch.bfloat16
 
     def test_prefill_and_decode(self):
         """Test prefill and decode phases."""

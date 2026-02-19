@@ -26,7 +26,7 @@ class KVCache:
             num_kv_heads: Number of key/value heads.
             max_seq_len: Maximum sequence length.
             head_dim: Dimension per attention head.
-            dtype: Data type (typically float16).
+            dtype: Data type (typically bfloat16).
             device: Target device (typically MPS).
         """
         self.cache_k = torch.zeros(

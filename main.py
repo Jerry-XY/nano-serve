@@ -87,13 +87,11 @@ def main():
 
     # Load config
     config = load_config(model_path)
-    print(f"  Config loaded: {config.num_hidden_layers} layers, "
-          f"{config.hidden_size} hidden size")
+    print(f"  Config loaded: {config.num_hidden_layers} layers, {config.hidden_size} hidden size")
 
     # Load weights
     weights = load_weights(model_path, config, device)
-    print(f"  Weights loaded: {weights.embedding.shape[0]} vocab, "
-          f"{len(weights.layers)} layers")
+    print(f"  Weights loaded: {weights.embedding.shape[0]} vocab, {len(weights.layers)} layers")
 
     # Load tokenizer
     tokenizer = load_tokenizer(model_path)

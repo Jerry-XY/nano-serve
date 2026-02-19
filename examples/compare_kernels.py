@@ -76,7 +76,7 @@ def compare_kernels(weights, config, tokenizer, device, prompt: str, max_tokens:
 
 def main():
     """Run kernel comparison."""
-    model_path = "models/Qwen3-0.6B-fp16"
+    model_path = "models/Qwen3-0.6B"
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
     print("=" * 60)

@@ -21,10 +21,5 @@ def linear(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
 
 
 def silu(x: torch.Tensor) -> torch.Tensor:
-    """SiLU activation: x * sigmoid(x).
-
-    Computed in float32 to avoid sigmoid saturation in float16.
-    """
-    orig_dtype = x.dtype
-    x_f32 = x.to(torch.float32)
-    return (x_f32 * torch.sigmoid(x_f32)).to(orig_dtype)
+    """SiLU activation: x * sigmoid(x)."""
+    return x * torch.sigmoid(x)

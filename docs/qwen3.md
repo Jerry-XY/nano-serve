@@ -11,7 +11,7 @@ Qwen3-0.6B is a small-scale dense decoder-only Transformer model from the Alibab
 | Architecture | Dense Decoder-only Transformer |
 | Total Parameters | ~637M |
 | Training dtype | bfloat16 |
-| Inference dtype | bfloat16 / float16 |
+| Inference dtype | bfloat16 |
 | Vocabulary Size | 151,936 |
 | Max Context Length | 40,960 (extendable to 128K+) |
 
@@ -107,8 +107,8 @@ rms_norm(x) = x * weight * rsqrt(mean(x^2, dim=-1, keepdim=True) + eps)
 ```
 
 **Numerical stability notes**:
-- eps = 1e-6 may not be sufficiently stable under float16
-- Recommended: compute variance in float32, then cast back to float16
+- eps = 1e-6 may not be sufficiently stable under bfloat16
+- Recommended: compute variance in float32, then cast back to bfloat16
 
 ### 4.2 Q/K Norm (Qwen3-specific)
 
@@ -213,7 +213,7 @@ Mapping from HuggingFace safetensors weight names to internal implementation:
 
 ## 8. Memory Footprint Estimation
 
-Calculated for float16 inference:
+Calculated for bfloat16 inference:
 
 | Component | Formula | Memory (approx.) |
 |-----------|---------|-------------------|
@@ -226,8 +226,8 @@ Calculated for float16 inference:
 
 ### 9.1 MPS Backend Considerations
 
-1. **No bfloat16**: MPS does not support bfloat16; use float16 instead
-2. **Q/K Norm precision**: Recommended to compute in float32 to avoid numerical instability under float16
+1. **Native bfloat16**: MPS fully supports bfloat16; weights are loaded in their native dtype
+2. **Q/K Norm precision**: Recommended to compute in float32 to avoid numerical instability under bfloat16
 3. **GQA broadcast**: Use `expand` instead of `repeat_interleave` to save memory
 
 ### 9.2 Numerical Stability

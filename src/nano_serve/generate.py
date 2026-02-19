@@ -51,7 +51,7 @@ def generate(
             num_kv_heads=config.num_key_value_heads,
             max_seq_len=config.max_position_embeddings,
             head_dim=config.head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
         for _ in range(config.num_hidden_layers)

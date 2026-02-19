@@ -26,7 +26,7 @@ def temperature_sampler(temperature: float = 1.0):
 
     def sampler(logits: torch.Tensor) -> torch.Tensor:
         """Sample with temperature scaling."""
-        # Upcast to float32 -- softmax on float16 over a large vocabulary (151k tokens)
+        # Upcast to float32 -- softmax on bfloat16 over a large vocabulary (151k tokens)
         # causes small probabilities to underflow to zero, destroying the distribution.
         logits_f32 = logits.to(torch.float32)
         scaled_logits = logits_f32 / temperature
@@ -71,7 +71,7 @@ def compare_sampling_strategies(prompt: str, weights, config, tokenizer):
 
 def main():
     """Run custom sampling examples."""
-    model_path = "models/Qwen3-0.6B-fp16"
+    model_path = "models/Qwen3-0.6B"
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
     print("Loading model...")

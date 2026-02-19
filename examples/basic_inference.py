@@ -13,8 +13,8 @@ from nano_serve.sampler import make_sampler
 
 def main():
     """Run basic text generation."""
-    # Configuration (use fp16 converted model — MPS does not support bfloat16)
-    model_path = "models/Qwen3-0.6B-fp16"
+    # Configuration
+    model_path = "models/Qwen3-0.6B"
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
     print(f"Loading model on {device}...")

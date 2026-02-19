@@ -20,12 +20,21 @@ def convert_weights(input_path: str, output_path: str):
     output_path.mkdir(parents=True, exist_ok=True)
 
     # Copy non-tensor files
-    for file in ["config.json", "tokenizer.json", "tokenizer_config.json",
-                 "merges.txt", "vocab.json", "generation_config.json",
-                 "LICENSE", "README.md", ".gitattributes"]:
+    for file in [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "merges.txt",
+        "vocab.json",
+        "generation_config.json",
+        "LICENSE",
+        "README.md",
+        ".gitattributes",
+    ]:
         src = input_path / file
         if src.exists():
             import shutil
+
             shutil.copy(src, output_path / file)
 
     # Update config to reflect float16 dtype
@@ -64,10 +73,12 @@ def convert_weights(input_path: str, output_path: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Convert bfloat16 weights to float16")
-    parser.add_argument("--input", "-i", default="models/Qwen3-0.6B",
-                        help="Input model path (bfloat16)")
-    parser.add_argument("--output", "-o", default="models/Qwen3-0.6B-fp16",
-                        help="Output model path (float16)")
+    parser.add_argument(
+        "--input", "-i", default="models/Qwen3-0.6B", help="Input model path (bfloat16)"
+    )
+    parser.add_argument(
+        "--output", "-o", default="models/Qwen3-0.6B-fp16", help="Output model path (float16)"
+    )
     args = parser.parse_args()
 
     convert_weights(args.input, args.output)

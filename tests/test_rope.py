@@ -23,7 +23,7 @@ class TestRoPE:
         """Test output shape matches input."""
         device = torch.device("cpu")
         rope = RoPE(head_dim=128, max_seq_len=2048, device=device)
-        x = torch.randn(2, 10, 16, 128, device=device, dtype=torch.float16)
+        x = torch.randn(2, 10, 16, 128, device=device, dtype=torch.bfloat16)
         out = rope(x, offset=0)
         assert out.shape == x.shape
 
@@ -31,7 +31,7 @@ class TestRoPE:
         """Test output dtype matches input."""
         device = torch.device("cpu")
         rope = RoPE(head_dim=128, max_seq_len=2048, device=device)
-        x = torch.randn(2, 10, 16, 128, device=device, dtype=torch.float16)
+        x = torch.randn(2, 10, 16, 128, device=device, dtype=torch.bfloat16)
         out = rope(x, offset=0)
         assert out.dtype == x.dtype
 

@@ -6,8 +6,8 @@ backends, separated by cooldown intervals. Results are written to
 logs/nano_serve_perf.log.
 
 Usage:
-    python bench_perf.py --model models/Qwen3-0.6B-fp16
-    python bench_perf.py --model models/Qwen3-0.6B-fp16 --rounds 5 --cooldown 30
+    python bench_perf.py --model models/Qwen3-0.6B
+    python bench_perf.py --model models/Qwen3-0.6B --rounds 5 --cooldown 30
 """
 
 import argparse
@@ -56,7 +56,9 @@ def _sysctl(key: str) -> str:
     try:
         result = subprocess.run(
             ["sysctl", "-n", key],
-            capture_output=True, text=True, timeout=5,
+            capture_output=True,
+            text=True,
+            timeout=5,
         )
         return result.stdout.strip()
     except Exception:
@@ -69,7 +71,9 @@ def _system_profiler_gpu() -> dict[str, str]:
     try:
         result = subprocess.run(
             ["system_profiler", "SPDisplaysDataType"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         for line in result.stdout.splitlines():
             line = line.strip()
@@ -253,7 +257,7 @@ def main() -> None:
         description="Benchmark manual attention vs SDPA (fa-kernel)",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("--model", type=str, default="models/Qwen3-0.6B-fp16")
+    parser.add_argument("--model", type=str, default="models/Qwen3-0.6B")
     parser.add_argument("--max-tokens", type=int, default=200, help="Tokens per run")
     parser.add_argument("--rounds", type=int, default=3, help="Rounds per config")
     parser.add_argument("--cooldown", type=int, default=20, help="Seconds between runs")
@@ -281,9 +285,7 @@ def main() -> None:
     # Compute model weight memory
     weight_mem = compute_model_weight_memory(weights)
     mem_after_load = take_memory_snapshot(device)
-    mps_recommended = (
-        torch.mps.recommended_max_memory() if device.type == "mps" else 0
-    )
+    mps_recommended = torch.mps.recommended_max_memory() if device.type == "mps" else 0
     print("Model loaded.\n")
 
     # ---- Header info ------------------------------------------------------
@@ -347,12 +349,17 @@ def main() -> None:
                 current_run += 1
                 tag = f"[{current_run}/{total_runs}]"
                 short_prompt = prompt[:40] + ("..." if len(prompt) > 40 else "")
-                print(f"{tag} Round {round_idx} | {label:6s} | \"{short_prompt}\"", end="  ")
+                print(f'{tag} Round {round_idx} | {label:6s} | "{short_prompt}"', end="  ")
 
                 clear_cache(device)
                 metrics = run_single(
-                    prompt, weights, config, tokenizer, sampler,
-                    args.max_tokens, use_fa,
+                    prompt,
+                    weights,
+                    config,
+                    tokenizer,
+                    sampler,
+                    args.max_tokens,
+                    use_fa,
                 )
                 results[label].append(metrics)
 
@@ -364,7 +371,7 @@ def main() -> None:
                     f"| time={metrics['elapsed_s']:>7.2f}s "
                     f"| speed={metrics['tok_per_sec']:>7.2f} tok/s "
                     f"| alloc={alloc_str:>10s} "
-                    f"| \"{short_prompt}\""
+                    f'| "{short_prompt}"'
                 )
                 run_lines.append(line)
                 print(
@@ -426,9 +433,7 @@ def main() -> None:
 
     summary_lines.append("")
     summary_lines.append(f"  Speedup (SDPA vs Manual): {speedup:+.1f}%")
-    summary_lines.append(
-        f"  Manual avg: {avg_manual:.2f} tok/s  |  SDPA avg: {avg_sdpa:.2f} tok/s"
-    )
+    summary_lines.append(f"  Manual avg: {avg_manual:.2f} tok/s  |  SDPA avg: {avg_sdpa:.2f} tok/s")
 
     # Final memory state
     clear_cache(device)

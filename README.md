@@ -157,16 +157,17 @@ Phase 1 — Prefill                     Phase 2 — Decode
 
 ### Numerical Precision Strategy
 
-All compute-intensive operations upcast to float32 internally to prevent rounding errors compounding across 28 transformer layers, then cast back to float16:
+Operations that accumulate errors across 28 layers upcast to float32 internally, then cast back to bfloat16. Operations where bfloat16's 8-bit exponent provides sufficient range (like SiLU) stay in native precision:
 
 | Operation | Precision | Reason |
 |-----------|-----------|--------|
-| Weights & activations | float16 | Memory efficiency on MPS |
-| RMSNorm | float32 | Variance computation stability |
-| SiLU | float32 | Sigmoid saturation avoidance |
+| Weights & activations | bfloat16 | Native model dtype, no conversion needed |
+| SiLU | bfloat16 | bf16 exponent range prevents sigmoid saturation |
+| RMSNorm | float32 | Variance computation stability (7-bit mantissa too low) |
 | RoPE | float32 | Trigonometric precision |
 | Attention scores & softmax | float32 | Score accumulation over long sequences |
-| Sampling softmax | float32 | Probability distribution accuracy |
+| Sampling softmax (temp > 0) | float32 | Probability distribution over 151k vocab |
+| Greedy decoding (temp = 0) | bfloat16 | Argmax only needs relative ordering |
 
 ## Project Structure
 
@@ -230,19 +231,14 @@ source .venv/bin/activate
 uv pip install -e ".[dev]"
 ```
 
-### Download and Convert Model Weights
+### Download Model Weights
 
-Before running inference, download the Qwen3-0.6B model and convert it to float16 (MPS does not support bfloat16):
+Download the Qwen3-0.6B model before running inference:
 
 ```bash
 # Download model (requires ~1.5GB disk space)
 # The `hf` CLI is available after `uv sync` (installed with huggingface-hub)
 hf download Qwen/Qwen3-0.6B --local-dir models/Qwen3-0.6B
-
-# Convert from bfloat16 to float16 (required for MPS)
-python models/convert_to_float16.py \
-    --input models/Qwen3-0.6B \
-    --output models/Qwen3-0.6B-fp16
 ```
 
 ## Quick Start
@@ -250,14 +246,14 @@ python models/convert_to_float16.py \
 ### Command Line
 
 ```bash
-# Basic generation (after converting model to fp16)
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "What is machine learning?" --max-tokens 256
+# Basic generation
+python main.py --model models/Qwen3-0.6B --prompt "What is machine learning?" --max-tokens 256
 
 # Use SDPA kernel (alternative attention backend)
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "Explain quantum computing" --use-fa-kernel
+python main.py --model models/Qwen3-0.6B --prompt "Explain quantum computing" --use-fa-kernel
 
 # Adjust sampling parameters
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "Write a haiku" --temperature 0.8 --top-p 0.95
+python main.py --model models/Qwen3-0.6B --prompt "Write a haiku" --temperature 0.8 --top-p 0.95
 ```
 
 ### Python API
@@ -268,8 +264,8 @@ from nano_serve.loader import load_config, load_weights, load_tokenizer
 from nano_serve.generate import generate
 from nano_serve.sampler import make_sampler
 
-# Configuration (use fp16 converted model)
-model_path = "models/Qwen3-0.6B-fp16"
+# Configuration
+model_path = "models/Qwen3-0.6B"
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 # Load model and tokenizer
@@ -340,7 +336,7 @@ Multi-prompt average over 2 rounds, 200 tokens per run, 10s cooldown between run
 > - Prompt length and complexity
 > - Specific Apple Silicon chip (M1/M2/M3/M4 variants)
 >
-> Run `python examples/bench_perf.py --model models/Qwen3-0.6B-fp16` on your system for accurate measurements.
+> Run `python examples/bench_perf.py --model models/Qwen3-0.6B` on your system for accurate measurements.
 
 ## Testing
 

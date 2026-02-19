@@ -132,22 +132,22 @@ def load_weights(model_path: str, config: Qwen3Config, device: torch.device) -> 
 
         # Move to device with appropriate dtypes
         layer = TransformerBlockWeights(
-            q_proj=q_proj.to(device, dtype=torch.float16),
-            k_proj=k_proj.to(device, dtype=torch.float16),
-            v_proj=v_proj.to(device, dtype=torch.float16),
-            o_proj=o_proj.to(device, dtype=torch.float16),
+            q_proj=q_proj.to(device, dtype=torch.bfloat16),
+            k_proj=k_proj.to(device, dtype=torch.bfloat16),
+            v_proj=v_proj.to(device, dtype=torch.bfloat16),
+            o_proj=o_proj.to(device, dtype=torch.bfloat16),
             q_norm=q_norm.to(device, dtype=torch.float32),
             k_norm=k_norm.to(device, dtype=torch.float32),
-            gate_proj=gate_proj.to(device, dtype=torch.float16),
-            up_proj=up_proj.to(device, dtype=torch.float16),
-            down_proj=down_proj.to(device, dtype=torch.float16),
+            gate_proj=gate_proj.to(device, dtype=torch.bfloat16),
+            up_proj=up_proj.to(device, dtype=torch.bfloat16),
+            down_proj=down_proj.to(device, dtype=torch.bfloat16),
             input_layernorm=input_layernorm.to(device, dtype=torch.float32),
             post_attention_layernorm=post_attention_layernorm.to(device, dtype=torch.float32),
         )
         layers.append(layer)
 
-    # Embedding weight (float16)
-    embedding = state_dict["model.embed_tokens.weight"].to(device, dtype=torch.float16)
+    # Embedding weight (bfloat16)
+    embedding = state_dict["model.embed_tokens.weight"].to(device, dtype=torch.bfloat16)
 
     # Final norm (float32)
     final_norm = state_dict["model.norm.weight"].to(device, dtype=torch.float32)
@@ -157,7 +157,7 @@ def load_weights(model_path: str, config: Qwen3Config, device: torch.device) -> 
     if not config.tie_word_embeddings:
         lm_head_weight = state_dict.get("lm_head.weight")
         if lm_head_weight is not None:
-            lm_head = lm_head_weight.to(device, dtype=torch.float16)
+            lm_head = lm_head_weight.to(device, dtype=torch.bfloat16)
 
     return Qwen3Weights(
         embedding=embedding,

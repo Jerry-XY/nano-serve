@@ -78,28 +78,28 @@ def create_test_weights(config: Qwen3Config, device: torch.device) -> Qwen3Weigh
             q_proj=torch.randn(
                 config.num_attention_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
             k_proj=torch.randn(
                 config.num_key_value_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
             v_proj=torch.randn(
                 config.num_key_value_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
             o_proj=torch.randn(
                 config.hidden_size,
                 config.num_attention_heads * config.head_dim,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
@@ -108,21 +108,21 @@ def create_test_weights(config: Qwen3Config, device: torch.device) -> Qwen3Weigh
             gate_proj=torch.randn(
                 config.intermediate_size,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
             up_proj=torch.randn(
                 config.intermediate_size,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
             down_proj=torch.randn(
                 config.hidden_size,
                 config.intermediate_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
                 device=device,
             )
             * 0.1,
@@ -135,7 +135,7 @@ def create_test_weights(config: Qwen3Config, device: torch.device) -> Qwen3Weigh
 
     return Qwen3Weights(
         embedding=torch.randn(
-            config.vocab_size, config.hidden_size, dtype=torch.float16, device=device
+            config.vocab_size, config.hidden_size, dtype=torch.bfloat16, device=device
         )
         * 0.1,
         layers=layers,

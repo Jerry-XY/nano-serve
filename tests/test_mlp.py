@@ -15,10 +15,10 @@ class TestMLP:
         batch, seq_len, hidden_size = 2, 10, 1024
         intermediate_size = 3072
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
-        gate_proj = torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16)
-        up_proj = torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.float16)
-        down_proj = torch.randn(hidden_size, intermediate_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
+        gate_proj = torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.bfloat16)
+        up_proj = torch.randn(intermediate_size, hidden_size, device=device, dtype=torch.bfloat16)
+        down_proj = torch.randn(hidden_size, intermediate_size, device=device, dtype=torch.bfloat16)
 
         out = mlp(x, gate_proj, up_proj, down_proj)
 
@@ -27,22 +27,22 @@ class TestMLP:
     def test_dtype_preserved(self):
         """Test output dtype matches input."""
         device = torch.device("cpu")
-        x = torch.randn(2, 5, 1024, device=device, dtype=torch.float16)
-        gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-        up_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-        down_proj = torch.randn(1024, 3072, device=device, dtype=torch.float16)
+        x = torch.randn(2, 5, 1024, device=device, dtype=torch.bfloat16)
+        gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+        up_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+        down_proj = torch.randn(1024, 3072, device=device, dtype=torch.bfloat16)
 
         out = mlp(x, gate_proj, up_proj, down_proj)
 
-        assert out.dtype == torch.float16
+        assert out.dtype == torch.bfloat16
 
     def test_single_token(self):
         """Test with single token (decode step)."""
         device = torch.device("cpu")
-        x = torch.randn(1, 1, 1024, device=device, dtype=torch.float16)
-        gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-        up_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-        down_proj = torch.randn(1024, 3072, device=device, dtype=torch.float16)
+        x = torch.randn(1, 1, 1024, device=device, dtype=torch.bfloat16)
+        gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+        up_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+        down_proj = torch.randn(1024, 3072, device=device, dtype=torch.bfloat16)
 
         out = mlp(x, gate_proj, up_proj, down_proj)
 
@@ -52,10 +52,10 @@ class TestMLP:
         """Test with different batch sizes."""
         device = torch.device("cpu")
         for batch in [1, 2, 4, 8]:
-            x = torch.randn(batch, 5, 1024, device=device, dtype=torch.float16)
-            gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-            up_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-            down_proj = torch.randn(1024, 3072, device=device, dtype=torch.float16)
+            x = torch.randn(batch, 5, 1024, device=device, dtype=torch.bfloat16)
+            gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+            up_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+            down_proj = torch.randn(1024, 3072, device=device, dtype=torch.bfloat16)
 
             out = mlp(x, gate_proj, up_proj, down_proj)
 
@@ -65,10 +65,10 @@ class TestMLP:
         """Test with different sequence lengths."""
         device = torch.device("cpu")
         for seq_len in [1, 10, 100, 1000]:
-            x = torch.randn(2, seq_len, 1024, device=device, dtype=torch.float16)
-            gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-            up_proj = torch.randn(3072, 1024, device=device, dtype=torch.float16)
-            down_proj = torch.randn(1024, 3072, device=device, dtype=torch.float16)
+            x = torch.randn(2, seq_len, 1024, device=device, dtype=torch.bfloat16)
+            gate_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+            up_proj = torch.randn(3072, 1024, device=device, dtype=torch.bfloat16)
+            down_proj = torch.randn(1024, 3072, device=device, dtype=torch.bfloat16)
 
             out = mlp(x, gate_proj, up_proj, down_proj)
 

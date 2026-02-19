@@ -168,7 +168,7 @@ class TestScaledDotProductAttentionGrouped:
         # (batch_size, num_heads, q_len, kv_len, head_dim)
         batch_size, num_heads, q_len, kv_len, head_dim = 1, 2, 4, 4, 64
 
-        for dtype in [torch.float32, torch.float16]:
+        for dtype in [torch.float32, torch.bfloat16]:
             # (batch_size, num_heads, q_len, head_dim)
             q = torch.randn(batch_size, num_heads, q_len, head_dim, device=device, dtype=dtype)
             # (batch_size, num_heads, kv_len, head_dim)
@@ -193,18 +193,18 @@ class TestAttention:
         num_kv_heads = 8
         head_dim = 64  # Smaller for testing
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
@@ -215,7 +215,7 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
@@ -246,18 +246,18 @@ class TestAttention:
         num_kv_heads = 8
         head_dim = 64
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
@@ -268,7 +268,7 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
@@ -288,7 +288,7 @@ class TestAttention:
             head_dim=head_dim,
         )
 
-        assert out.dtype == torch.float16
+        assert out.dtype == torch.bfloat16
 
     def test_prefill_and_decode(self):
         """Test prefill followed by decode steps with KV cache."""
@@ -306,27 +306,27 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
 
         # Prefill: process 5 tokens
-        x_prefill = torch.randn(batch, 5, hidden_size, device=device, dtype=torch.float16)
+        x_prefill = torch.randn(batch, 5, hidden_size, device=device, dtype=torch.bfloat16)
         out_prefill = attention(
             x_prefill,
             q_weight,
@@ -347,7 +347,7 @@ class TestAttention:
 
         # Decode: process 1 token at a time
         for i in range(3):
-            x_decode = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.float16)
+            x_decode = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.bfloat16)
             out_decode = attention(
                 x_decode,
                 q_weight,
@@ -381,22 +381,22 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
-        x = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, 1, hidden_size, device=device, dtype=torch.bfloat16)
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
@@ -434,22 +434,22 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
@@ -487,22 +487,22 @@ class TestAttention:
             num_kv_heads=num_kv_heads,
             max_seq_len=2048,
             head_dim=head_dim,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
-        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.float16)
+        x = torch.randn(batch, seq_len, hidden_size, device=device, dtype=torch.bfloat16)
         q_weight = torch.randn(
-            num_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         k_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         v_weight = torch.randn(
-            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.float16
+            num_kv_heads * head_dim, hidden_size, device=device, dtype=torch.bfloat16
         )
         o_weight = torch.randn(
-            hidden_size, num_heads * head_dim, device=device, dtype=torch.float16
+            hidden_size, num_heads * head_dim, device=device, dtype=torch.bfloat16
         )
         q_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)
         k_norm_weight = torch.randn(head_dim, device=device, dtype=torch.float32)

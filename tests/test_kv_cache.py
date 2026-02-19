@@ -17,7 +17,7 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
         assert cache.cache_k.shape == (1, 8, 2048, 128)
@@ -34,13 +34,13 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         # Prefill: write 10 tokens at once
-        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
-        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
+        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
+        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
 
         ck, cv = cache.update(k, v)
 
@@ -61,19 +61,19 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         # First prefill 5 tokens
-        k_prefill = torch.randn(1, 8, 5, 128, device=device, dtype=torch.float16)
-        v_prefill = torch.randn(1, 8, 5, 128, device=device, dtype=torch.float16)
+        k_prefill = torch.randn(1, 8, 5, 128, device=device, dtype=torch.bfloat16)
+        v_prefill = torch.randn(1, 8, 5, 128, device=device, dtype=torch.bfloat16)
         cache.update(k_prefill, v_prefill)
 
         # Decode 3 tokens one by one
         for i in range(3):
-            k_step = torch.randn(1, 8, 1, 128, device=device, dtype=torch.float16)
-            v_step = torch.randn(1, 8, 1, 128, device=device, dtype=torch.float16)
+            k_step = torch.randn(1, 8, 1, 128, device=device, dtype=torch.bfloat16)
+            v_step = torch.randn(1, 8, 1, 128, device=device, dtype=torch.bfloat16)
 
             ck, cv = cache.update(k_step, v_step)
 
@@ -89,15 +89,15 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         offsets = []
         for i in range(5):
             offsets.append(cache.offset)
-            k = torch.randn(1, 8, 2, 128, device=device, dtype=torch.float16)
-            v = torch.randn(1, 8, 2, 128, device=device, dtype=torch.float16)
+            k = torch.randn(1, 8, 2, 128, device=device, dtype=torch.bfloat16)
+            v = torch.randn(1, 8, 2, 128, device=device, dtype=torch.bfloat16)
             cache.update(k, v)
 
         assert offsets == [0, 2, 4, 6, 8]
@@ -111,13 +111,13 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         # Write some data
-        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
-        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
+        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
+        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
         cache.update(k, v)
 
         assert cache.seq_len == 10
@@ -139,12 +139,12 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
-        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
-        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.float16)
+        k = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
+        v = torch.randn(1, 8, 10, 128, device=device, dtype=torch.bfloat16)
 
         ck, cv = cache.update(k, v)
 
@@ -160,17 +160,17 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
         # This should work without any torch.cat calls
-        k1 = torch.randn(1, 8, 5, 128, device=device, dtype=torch.float16)
-        v1 = torch.randn(1, 8, 5, 128, device=device, dtype=torch.float16)
+        k1 = torch.randn(1, 8, 5, 128, device=device, dtype=torch.bfloat16)
+        v1 = torch.randn(1, 8, 5, 128, device=device, dtype=torch.bfloat16)
         ck1, cv1 = cache.update(k1, v1)
 
-        k2 = torch.randn(1, 8, 3, 128, device=device, dtype=torch.float16)
-        v2 = torch.randn(1, 8, 3, 128, device=device, dtype=torch.float16)
+        k2 = torch.randn(1, 8, 3, 128, device=device, dtype=torch.bfloat16)
+        v2 = torch.randn(1, 8, 3, 128, device=device, dtype=torch.bfloat16)
         ck2, cv2 = cache.update(k2, v2)
 
         # Verify concatenation effect via slice assignment
@@ -185,12 +185,12 @@ class TestKVCache:
             num_kv_heads=8,
             max_seq_len=2048,
             head_dim=128,
-            dtype=torch.float16,
+            dtype=torch.bfloat16,
             device=device,
         )
 
-        k = torch.randn(4, 8, 10, 128, device=device, dtype=torch.float16)
-        v = torch.randn(4, 8, 10, 128, device=device, dtype=torch.float16)
+        k = torch.randn(4, 8, 10, 128, device=device, dtype=torch.bfloat16)
+        v = torch.randn(4, 8, 10, 128, device=device, dtype=torch.bfloat16)
 
         ck, cv = cache.update(k, v)
 

@@ -23,15 +23,14 @@ def make_sampler(
 
     def sampler(logits: torch.Tensor) -> torch.Tensor:
         """Sample token IDs from logits."""
-        # Always compute softmax and sampling in float32
-        logits_f32 = logits.to(torch.float32)
-
-        # temperature=0: greedy decoding
+        # temperature=0: greedy decoding (no precision concerns, just argmax)
         if temperature == 0.0:
-            return torch.argmax(logits_f32, dim=-1)
+            return torch.argmax(logits, dim=-1)
 
-        # Apply temperature scaling
-        logits_f32 = logits_f32 / temperature
+        # Upcast to float32 for sampling: softmax over 151k vocab in bfloat16
+        # loses mantissa precision in the cumulative sum, distorting the
+        # probability distribution at non-zero temperatures.
+        logits_f32 = logits.to(torch.float32) / temperature
 
         # Convert to probabilities
         probs = torch.softmax(logits_f32, dim=-1)

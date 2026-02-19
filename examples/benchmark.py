@@ -86,7 +86,7 @@ def benchmark_generation(
 
 def main():
     """Run benchmarks."""
-    model_path = "models/Qwen3-0.6B-fp16"
+    model_path = "models/Qwen3-0.6B"
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
     print("=" * 60)
@@ -147,7 +147,7 @@ def main():
     print("Memory Usage Estimate")
     print("-" * 60)
 
-    # Model weights (float16)
+    # Model weights (bfloat16)
     vocab_size = config.vocab_size
     hidden_size = config.hidden_size
     num_layers = config.num_hidden_layers
@@ -159,7 +159,7 @@ def main():
     # Embedding: vocab_size * hidden_size * 2 bytes
     embedding_mem = vocab_size * hidden_size * 2 / 1024 / 1024
 
-    # Per layer (all in float16 = 2 bytes)
+    # Per layer (all in bfloat16 = 2 bytes)
     attn_mem = (num_heads + 2 * num_kv_heads) * head_dim * hidden_size * 2  # Q/K/V proj
     attn_mem += num_heads * head_dim * hidden_size * 2  # O proj
     mlp_mem = (intermediate_size * hidden_size * 2) * 3  # gate, up, down

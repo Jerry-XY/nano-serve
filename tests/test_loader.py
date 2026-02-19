@@ -126,7 +126,7 @@ class TestLoadWeights:
 
         # Embedding
         state_dict["model.embed_tokens.weight"] = torch.randn(
-            config.vocab_size, config.hidden_size, dtype=torch.float16
+            config.vocab_size, config.hidden_size, dtype=torch.bfloat16
         )
 
         for i in range(config.num_hidden_layers):
@@ -134,22 +134,22 @@ class TestLoadWeights:
             state_dict[f"model.layers.{i}.self_attn.q_proj.weight"] = torch.randn(
                 config.num_attention_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
             )
             state_dict[f"model.layers.{i}.self_attn.k_proj.weight"] = torch.randn(
                 config.num_key_value_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
             )
             state_dict[f"model.layers.{i}.self_attn.v_proj.weight"] = torch.randn(
                 config.num_key_value_heads * config.head_dim,
                 config.hidden_size,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
             )
             state_dict[f"model.layers.{i}.self_attn.o_proj.weight"] = torch.randn(
                 config.hidden_size,
                 config.num_attention_heads * config.head_dim,
-                dtype=torch.float16,
+                dtype=torch.bfloat16,
             )
 
             # Q/K norms (float32)
@@ -162,13 +162,13 @@ class TestLoadWeights:
 
             # MLP weights
             state_dict[f"model.layers.{i}.mlp.gate_proj.weight"] = torch.randn(
-                config.intermediate_size, config.hidden_size, dtype=torch.float16
+                config.intermediate_size, config.hidden_size, dtype=torch.bfloat16
             )
             state_dict[f"model.layers.{i}.mlp.up_proj.weight"] = torch.randn(
-                config.intermediate_size, config.hidden_size, dtype=torch.float16
+                config.intermediate_size, config.hidden_size, dtype=torch.bfloat16
             )
             state_dict[f"model.layers.{i}.mlp.down_proj.weight"] = torch.randn(
-                config.hidden_size, config.intermediate_size, dtype=torch.float16
+                config.hidden_size, config.intermediate_size, dtype=torch.bfloat16
             )
 
             # Layer norms (float32)
@@ -246,16 +246,16 @@ class TestLoadWeights:
 
             weights = load_weights(tmpdir, config, device)
 
-            # Linear weights should be float16
-            assert weights.embedding.dtype == torch.float16
+            # Linear weights should be bfloat16
+            assert weights.embedding.dtype == torch.bfloat16
             for layer in weights.layers:
-                assert layer.q_proj.dtype == torch.float16
-                assert layer.k_proj.dtype == torch.float16
-                assert layer.v_proj.dtype == torch.float16
-                assert layer.o_proj.dtype == torch.float16
-                assert layer.gate_proj.dtype == torch.float16
-                assert layer.up_proj.dtype == torch.float16
-                assert layer.down_proj.dtype == torch.float16
+                assert layer.q_proj.dtype == torch.bfloat16
+                assert layer.k_proj.dtype == torch.bfloat16
+                assert layer.v_proj.dtype == torch.bfloat16
+                assert layer.o_proj.dtype == torch.bfloat16
+                assert layer.gate_proj.dtype == torch.bfloat16
+                assert layer.up_proj.dtype == torch.bfloat16
+                assert layer.down_proj.dtype == torch.bfloat16
 
                 # Norm weights should be float32
                 assert layer.q_norm.dtype == torch.float32
@@ -291,7 +291,7 @@ class TestLoadWeights:
             # Add lm_head weight
             state_dict = {}
             state_dict["lm_head.weight"] = torch.randn(
-                config.vocab_size, config.hidden_size, dtype=torch.float16
+                config.vocab_size, config.hidden_size, dtype=torch.bfloat16
             )
             # Append to existing file by loading and re-saving
             existing = {}
@@ -306,7 +306,7 @@ class TestLoadWeights:
 
             assert weights.lm_head is not None
             assert weights.lm_head.shape == (config.vocab_size, config.hidden_size)
-            assert weights.lm_head.dtype == torch.float16
+            assert weights.lm_head.dtype == torch.bfloat16
 
     def test_load_weights_missing_file(self):
         """Test error when safetensors file is missing."""

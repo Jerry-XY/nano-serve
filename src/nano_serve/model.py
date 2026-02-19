@@ -51,7 +51,7 @@ class TransformerBlockWeights:
 class Qwen3Weights:
     """Complete Qwen3 model weights."""
 
-    embedding: torch.Tensor  # (vocab_size, hidden_size) float16
+    embedding: torch.Tensor  # (vocab_size, hidden_size) bfloat16
     layers: list[TransformerBlockWeights]
     final_norm: torch.Tensor  # (hidden_size,) float32
     lm_head: torch.Tensor | None  # None if tied embeddings

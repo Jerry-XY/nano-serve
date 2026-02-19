@@ -88,17 +88,17 @@ MLP(x) = down_proj(SiLU(gate_proj(x)) * up_proj(x))
 
 **See**: `src/nano_serve/mlp.py`
 
-### 6. Float16 Precision on MPS
+### 6. Bfloat16 Precision on MPS
 
-**What it is**: MPS does not support bfloat16, so model weights are stored in float16. However, several operations must be performed in float32 to avoid precision loss.
+**What it is**: Model weights are stored in their native bfloat16 dtype. However, several operations must be performed in float32 to avoid precision loss.
 
-**Why it matters**: Float16 has only 10 bits of mantissa (3.3 decimal digits of precision). Operations that accumulate many small values -- like softmax over a 151,936-token vocabulary, or a matmul summing 128 elements per dot product -- can produce significantly wrong results in float16.
+**Why it matters**: Bfloat16 has only 7 bits of mantissa (2.4 decimal digits of precision). Operations that accumulate many small values -- like softmax over a 151,936-token vocabulary, or a matmul summing 128 elements per dot product -- can produce significantly wrong results in bfloat16.
 
 **Key rules in this codebase**:
 - **Attention (Q@K, softmax, attn@V)**: Upcast to float32 before computation (matching the MLX reference)
 - **RMSNorm**: Compute variance and normalization in float32
 - **RoPE**: Compute rotations in float32
-- **SiLU**: Compute `x * sigmoid(x)` in float32 (sigmoid saturates at extreme values in float16)
+- **SiLU**: Compute `x * sigmoid(x)` in float32 (sigmoid saturates at extreme values in bfloat16)
 - **Sampler**: Always compute softmax on logits in float32
 
 **See**: `src/nano_serve/attention.py`, `src/nano_serve/ops.py`, `src/nano_serve/sampler.py`
@@ -196,7 +196,7 @@ def temperature_sampler_buggy(temperature: float = 1.0):
     return sampler
 ```
 
-**Bug**: The model returns float16 logits. Computing `softmax` on float16 over a 151,936-token vocabulary causes most probabilities to underflow to zero, producing gibberish at temperature >= 0.7. The fix is to upcast to float32 first:
+**Bug**: The model returns bfloat16 logits. Computing `softmax` on bfloat16 over a 151,936-token vocabulary causes most probabilities to underflow to zero, producing gibberish at temperature >= 0.7. The fix is to upcast to float32 first:
 
 **Correct implementation**:
 ```python
@@ -262,11 +262,11 @@ The `tiny-llm/` directory (cloned separately from [github.com/skyzh/tiny-llm](ht
 | Aspect | PyTorch (this repo) | MLX (reference) |
 |--------|--------------------|-----------------|
 | Device API | `torch.mps` | `mx.metal` |
-| Weight dtype | float16 (MPS lacks bfloat16) | bfloat16 |
+| Weight dtype | bfloat16 | bfloat16 |
 | Attention precision | Upcast Q/K/V to float32 | Upcast Q/K/V to float32 |
 | Matmul | `a @ b` | `mx.matmul(a, b)` |
 | Softmax | `torch.softmax(x, dim=-1)` | `mx.softmax(x, axis=-1)` |
-| Type casting | `x.to(torch.float16)` | `x.astype(mx.bfloat16)` |
+| Type casting | `x.to(torch.bfloat16)` | `x.astype(mx.bfloat16)` |
 | Synchronization | `torch.mps.synchronize()` | `mx.eval(x)` |
 | RNG (sampling) | Move to CPU for `multinomial` | `mx.random.categorical` on GPU |
 

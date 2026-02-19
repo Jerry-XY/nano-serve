@@ -78,7 +78,7 @@ def scaled_dot_product_attention_grouped(
         v = v.repeat_interleave(n_rep, dim=1)
 
     # Upcast Q, K, V to float32 for the entire attention computation.
-    # float16 matmul accumulates rounding errors that compound across 28 layers;
+    # bfloat16 matmul accumulates rounding errors that compound across 28 layers;
     # the MLX reference does the same upcast before attention.
     orig_dtype = q.dtype
     q = q.to(torch.float32)
@@ -186,7 +186,9 @@ def attention(
     mask = causal_mask(seq_len, kv_len, torch.float32, x.device)
     mask = mask.unsqueeze(0).unsqueeze(0)  # (1, 1, seq_len, kv_len)
 
-    attn_output = scaled_dot_product_attention_grouped(q, k_cached, v_cached, mask=mask, use_fa_kernel=use_fa_kernel)
+    attn_output = scaled_dot_product_attention_grouped(
+        q, k_cached, v_cached, mask=mask, use_fa_kernel=use_fa_kernel
+    )
 
     # 8. Reshape and apply output projection
     # (bs, num_heads, seq_len, head_dim) -> (bs, seq_len, num_heads * head_dim)

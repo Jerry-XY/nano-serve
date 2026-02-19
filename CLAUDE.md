@@ -26,21 +26,18 @@ uv pip install -e ".[dev]"
 ```bash
 # Download model (~1.5GB disk space)
 hf download Qwen/Qwen3-0.6B --local-dir models/Qwen3-0.6B
-
-# Convert from bfloat16 to float16 (required for MPS)
-python models/convert_to_float16.py --input models/Qwen3-0.6B --output models/Qwen3-0.6B-fp16
 ```
 
 ### Running Inference
 ```bash
 # Basic generation
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "What is machine learning?" --max-tokens 256
+python main.py --model models/Qwen3-0.6B --prompt "What is machine learning?" --max-tokens 256
 
 # Use SDPA kernel (alternative attention backend)
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "Explain quantum computing" --use-fa-kernel
+python main.py --model models/Qwen3-0.6B --prompt "Explain quantum computing" --use-fa-kernel
 
 # Custom sampling parameters
-python main.py --model models/Qwen3-0.6B-fp16 --prompt "Write a haiku" --temperature 0.8 --top-p 0.95
+python main.py --model models/Qwen3-0.6B --prompt "Write a haiku" --temperature 0.8 --top-p 0.95
 ```
 
 ### Testing and Linting
@@ -57,7 +54,7 @@ ruff format . && ruff check .
 
 ### Benchmarking
 ```bash
-python examples/bench_perf.py --model models/Qwen3-0.6B-fp16
+python examples/bench_perf.py --model models/Qwen3-0.6B
 ```
 
 ## Architecture

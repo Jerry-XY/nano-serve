@@ -125,7 +125,7 @@ class TestSampler:
             pytest.skip("MPS not available")
 
         device = torch.device("mps")
-        logits = torch.randn(1, 100, device=device, dtype=torch.float16)
+        logits = torch.randn(1, 100, device=device, dtype=torch.bfloat16)
 
         # This should not raise an error
         sampler = make_sampler(temperature=1.0)

@@ -13,7 +13,7 @@ class TestEmbedTokens:
         """Test output shape is (batch, seq_len, hidden_size)."""
         device = torch.device("cpu")
         token_ids = torch.tensor([[1, 2, 3, 4, 5]], device=device)
-        weight = torch.randn(100, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(100, 1024, device=device, dtype=torch.bfloat16)
 
         out = embed_tokens(token_ids, weight)
 
@@ -23,7 +23,7 @@ class TestEmbedTokens:
         """Test output dtype matches weight dtype."""
         device = torch.device("cpu")
         token_ids = torch.tensor([[1, 2, 3]], device=device)
-        weight = torch.randn(100, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(100, 1024, device=device, dtype=torch.bfloat16)
 
         out = embed_tokens(token_ids, weight)
 
@@ -47,7 +47,7 @@ class TestEmbedTokens:
             [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
             device=device,
         )
-        weight = torch.randn(100, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(100, 1024, device=device, dtype=torch.bfloat16)
 
         out = embed_tokens(token_ids, weight)
 
@@ -57,7 +57,7 @@ class TestEmbedTokens:
         """Test with single token (decode step)."""
         device = torch.device("cpu")
         token_ids = torch.tensor([[42]], device=device)
-        weight = torch.randn(100, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(100, 1024, device=device, dtype=torch.bfloat16)
 
         out = embed_tokens(token_ids, weight)
 
@@ -68,7 +68,7 @@ class TestEmbedTokens:
         device = torch.device("cpu")
         # First and last tokens
         token_ids = torch.tensor([[0, 999, 1000]], device=device)
-        weight = torch.randn(1001, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(1001, 1024, device=device, dtype=torch.bfloat16)
 
         out = embed_tokens(token_ids, weight)
 
@@ -77,7 +77,7 @@ class TestEmbedTokens:
     def test_different_seq_lengths(self):
         """Test with different sequence lengths."""
         device = torch.device("cpu")
-        weight = torch.randn(100, 1024, device=device, dtype=torch.float16)
+        weight = torch.randn(100, 1024, device=device, dtype=torch.bfloat16)
 
         for seq_len in [1, 10, 100, 1000]:
             token_ids = torch.randint(0, 100, (2, seq_len), device=device)
