@@ -88,7 +88,7 @@ nano-serve/
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone the repository
-git clone https://github.com/puyuan1996/nano-serve.git  # TODO: replace with your repo URL
+git clone https://github.com/Jerry-XY/nano-serve.git
 cd nano-serve
 
 # Create virtual environment and install dependencies (uses uv.lock for reproducibility)
