@@ -1,0 +1,40 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ===== Virtual Environment =====
+.venv/
+
+# ===== Tool Caches =====
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ===== Model Weights (large binary files) =====
+models/Qwen3-0.6B/
+models/Qwen3-0.6B-fp16/
+
+# ===== Logs =====
+logs/
+
+# ===== IDE / Editor =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ===== Claude / Cursor Agent State =====
+.claude/
+
+# ===== Lock Files (optional: keep uv.lock if reproducibility is desired) =====
+# uv.lock
+
+# ===== reference implementation (cloned separately) =====
+tiny-llm/
