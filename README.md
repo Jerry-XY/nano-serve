@@ -15,37 +15,158 @@ A minimal LLM inference engine built on PyTorch's MPS (Metal Performance Shaders
 
 ## Architecture
 
+### Model Forward Pass
+
 ```
 Input Tokens
      │
      ▼
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│  Embedding  │────▶│ Transformer │────▶│  RMS Norm   │
-│   Lookup    │     │   ×28 Layers│     │   + LM Head │
-└─────────────┘     └─────────────┘     └─────────────┘
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  Embedding  │────▶│ Transformer │────▶│  RMS Norm   │────▶│   LM Head   │
+│   Lookup    │     │  ×28 Layers │     │   (final)   │     │(tied embed.)│
+└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+                                                                   │
+                                                                   ▼
+                                                             ┌───────────┐
+                                                             │  Logits   │
+                                                             │(151936-d) │
+                                                             └───────────┘
+```
+
+The LM head reuses the embedding weight matrix (tied embeddings), saving ~300 MB of memory.
+
+### Transformer Block (Pre-Norm Residual)
+
+Each of the 28 layers follows a pre-norm residual pattern:
+
+```
+Input (batch, seq, 1024)
+  │
+  ├───────────────────────────────────────────┐
+  ▼                                           │ (residual)
+RMSNorm (input_layernorm)                     │
+  ▼                                           │
+Attention (GQA + Q/K Norm + RoPE + KV Cache)  │
+  ▼                                           │
++ ◄───────────────────────────────────────────┘
+  │
+  ├───────────────────────────────────────────┐
+  ▼                                           │ (residual)
+RMSNorm (post_attention_layernorm)            │
+  ▼                                           │
+MLP (SiLU-gated / SwiGLU)                     │
+  ▼                                           │
++ ◄───────────────────────────────────────────┘
+  │
+  ▼
+Output (batch, seq, 1024)
+```
+
+### Attention Pipeline (Qwen3 GQA, 8 Steps)
+
+Grouped Query Attention with 16 query heads and 8 KV heads (2:1 ratio):
+
+```
+x (batch, seq, 1024)
+  │
+  ├── Q proj ──▶ (batch, seq, 2048) ──▶ reshape ──▶ (batch, seq, 16, 128)
+  ├── K proj ──▶ (batch, seq, 1024) ──▶ reshape ──▶ (batch, seq,  8, 128)
+  └── V proj ──▶ (batch, seq, 1024) ──▶ reshape ──▶ (batch, seq,  8, 128)
+                                           │
+                                   Q/K RMSNorm (Qwen3-specific)
+                                           │
+                                       RoPE(Q, K)
+                                           │
+                                 transpose → (batch, heads, seq, 128)
+                                           │
+                                   KV Cache update (in-place slice write)
+                                           │
+                                 GQA: expand KV heads 8 → 16
+                                           │
+                             scores = Q @ Kᵀ / √128 + causal_mask
+                                           │
+                                   softmax → attn @ V
+                                           │
+                                 reshape + O projection
+                                           │
+                                           ▼
+                                output (batch, seq, 1024)
+```
+
+Two attention backends are available (both upcast Q/K/V to float32):
+- **Manual** (default): Explicit score computation, masking, and softmax — educational and transparent.
+- **SDPA kernel**: `F.scaled_dot_product_attention` — selected via `--use-fa-kernel`.
+
+### SiLU-Gated MLP (SwiGLU)
+
+`output = down_proj( silu(gate_proj(x)) ⊙ up_proj(x) )`
+
+```
+x (batch, seq, 1024)
+  │
+  ├── gate_proj ──▶ (batch, seq, 3072) ──▶ SiLU  ──┐
+  │                                                │ ⊙ (element-wise)
+  └── up_proj ────▶ (batch, seq, 3072) ────────────┘
+                            │
+                       down_proj
                             │
                             ▼
-                    ┌─────────────┐
-                    │  Output     │
-                    │  Logits     │
-                    └─────────────┘
-
-Transformer Layer:
-┌─────────────────────────────────────────────────────┐
-│  Input                                              │
-│    │                                                │
-│    ├──▶ RMSNorm ──▶ Attention ──▶ + Residual ──┐   │
-│    │                   (GQA + RoPE)              │   │
-│    └────────────────────────────────────────────┘   │
-│                         │                           │
-│    ┌────────────────────┘                           │
-│    │                                                │
-│    ├──▶ RMSNorm ──▶ MLP ──▶ + Residual ─────────┐   │
-│    │              (SiLU-gated)                    │   │
-│    └─────────────────────────────────────────────┘   │
-│                                                      │
-└─────────────────────────────────────────────────────┘
+                  output (batch, seq, 1024)
 ```
+
+### Component Layers
+
+The codebase is organized into dependency layers to minimize coupling:
+
+```
+Layer 3  generate.py ───── Two-phase generation loop (prefill + decode)
+              │
+Layer 2  model.py ──────── Qwen3Config, Weights dataclasses, forward()
+         loader.py ─────── Safetensors weight loading, tokenizer init
+              │
+Layer 1  attention.py ──── GQA + Q/K RMSNorm + RoPE + KV cache
+         mlp.py ────────── SiLU-gated MLP (SwiGLU)
+              │
+Layer 0  ops.py ────────── linear(), silu()
+         norm.py ───────── rms_norm()
+         rope.py ───────── RoPE (precomputed cos/sin frequency table)
+         kv_cache.py ───── Static pre-allocated KV cache (no torch.cat)
+         embedding.py ──── Token embedding lookup (weight indexing)
+         sampler.py ────── Greedy, top-k, top-p (nucleus) sampling
+```
+
+### Two-Phase Generation
+
+```
+Phase 1 — Prefill                     Phase 2 — Decode
+┌───────────────────────┐             ┌────────────────────────────┐
+│ Process full prompt   │             │ Generate tokens one-by-one │
+│ in parallel           │             │                            │
+│                       │             │ [tokₙ₊₁] → [tokₙ₊₂] → …     │
+│ [tok₁ tok₂ … tokₙ]    │             │     ▼          ▼            │
+│        ▼              │             │  forward()  forward()      │
+│   forward()           │             │ (seq_len=1) (seq_len=1)    │
+│  (seq_len = N)        │             │     ▼          ▼           │
+│        ▼              │             │  KV cache   KV cache       │
+│  Fill KV cache        │             │  update     update         │
+│        ▼              │             │     ▼          ▼           │
+│  Sample first token   │             │  sample     sample         │
+└───────────────────────┘             │  … until EOS or max_tokens │
+                                      └────────────────────────────┘
+```
+
+### Numerical Precision Strategy
+
+All compute-intensive operations upcast to float32 internally to prevent rounding errors compounding across 28 transformer layers, then cast back to float16:
+
+| Operation | Precision | Reason |
+|-----------|-----------|--------|
+| Weights & activations | float16 | Memory efficiency on MPS |
+| RMSNorm | float32 | Variance computation stability |
+| SiLU | float32 | Sigmoid saturation avoidance |
+| RoPE | float32 | Trigonometric precision |
+| Attention scores & softmax | float32 | Score accumulation over long sequences |
+| Sampling softmax | float32 | Probability distribution accuracy |
 
 ## Project Structure
 
